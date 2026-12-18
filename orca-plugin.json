@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "uart-bridge",
   "name": "UART Bridge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Windows only. Shares this PC's COM ports with remote Linux workstations as virtual serial ports over SSH, with a serial console in an Orca terminal.",
   "license": "MIT",
   "repository": "https://github.com/nicksungyu/orca-uart-bridge",
@@ -17,13 +17,18 @@
       {
         "id": "uart-bridge",
         "title": "UART Bridge",
-        "icon": { "path": "M7 9h10 M8 15h8 M4 5h16l-2 14H6L4 5" },
+        "icon": {
+          "path": "M7 9h10 M8 15h8 M4 5h16l-2 14H6L4 5"
+        },
         "entry": "src/panel.tsx",
         "ui": "components"
       }
     ],
     "commands": [
-      { "id": "uart.open", "title": "UART Bridge: Open panel" }
+      {
+        "id": "uart.open",
+        "title": "UART Bridge: Open panel"
+      }
     ],
     "statusBarItems": [
       {
@@ -42,8 +47,16 @@
         "description": "Language of the panel, status bar and notifications. Follow Orca uses Orca's interface language.",
         "type": "string",
         "default": "auto",
-        "enum": ["auto", "en", "zh-TW"],
-        "enumLabels": ["Follow Orca", "English", "繁體中文"]
+        "enum": [
+          "auto",
+          "en",
+          "zh-TW"
+        ],
+        "enumLabels": [
+          "Follow Orca",
+          "English",
+          "繁體中文"
+        ]
       },
       {
         "key": "pythonPath",
@@ -52,11 +65,26 @@
         "type": "string",
         "default": "",
         "placeholder": "C:\\Python312\\python.exe"
+      },
+      {
+        "key": "consoleWorkspace",
+        "title": "Console workspace",
+        "description": "The Orca workspace whose terminals hold the serial consoles: its name as shown in Orca's sidebar, or its folder path. Blank uses the workspace you are looking at when the port starts.",
+        "type": "string",
+        "default": "",
+        "placeholder": "my-project"
       }
     ]
   },
   "capabilities": [
-    { "kind": "settings:own" },
-    { "kind": "notifications:show" }
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "notifications:show"
+    },
+    {
+      "kind": "workspace:read"
+    }
   ]
 }

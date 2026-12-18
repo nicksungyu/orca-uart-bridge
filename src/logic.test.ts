@@ -1,7 +1,7 @@
 // `orca plugin test .` runs this in Node.
 import { assert, test } from 'orca/testing'
 import { resolveLang } from './i18n'
-import { bridgeKind, checkForm, linkFor, newId, psQuote, safeName, summarize, viewBridge } from './logic'
+import { bridgeKind, checkForm, chooseWorkspace, linkFor, newId, psQuote, safeName, summarize, viewBridge } from './logic'
 import type { BridgeConfig, BridgeForm, BridgeRun } from './protocol'
 
 const bridge = (over: Partial<BridgeConfig> = {}): BridgeConfig => ({
@@ -69,4 +69,19 @@ test('helpers', () => {
   assert.equal(resolveLang('auto', 'zh-TW'), 'zh')
   assert.equal(resolveLang('en', 'zh-TW'), 'en')
   assert.equal(resolveLang('auto', 'de-DE'), 'en')
+})
+
+test('console workspace: setting by name or path, else latest activity', () => {
+  const list = [
+    { id: 'r1::C:\\src\\app', name: 'main', path: 'C:\\src\\app', lastActivityAt: 5 },
+    { id: 'r2::C:/src/tools', name: 'Tools', path: 'C:/src/tools', lastActivityAt: 9 },
+    { id: 'r3::C:/src/other', name: 'main', path: 'C:/src/other', lastActivityAt: 7 }
+  ]
+  assert.equal(chooseWorkspace(list, '')?.name, 'Tools')
+  assert.equal(chooseWorkspace(list, ' tools ')?.id, 'r2::C:/src/tools')
+  assert.equal(chooseWorkspace(list, 'main')?.id, 'r3::C:/src/other')
+  assert.equal(chooseWorkspace(list, 'c:/src/app/')?.id, 'r1::C:\\src\\app')
+  assert.equal(chooseWorkspace(list, 'r1::C:\\src\\app')?.name, 'main')
+  assert.equal(chooseWorkspace(list, 'nope'), null)
+  assert.equal(chooseWorkspace([], ''), null)
 })

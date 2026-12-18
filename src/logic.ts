@@ -121,3 +121,26 @@ export function agentPrompt(link: string, baud: number): string {
 2. Send b"\\r", read for 2 seconds and print the reply with repr() to confirm the device answers.
 3. Report whether a reply arrived and the rough latency. Do not send reboot, shutdown or any command that changes the device; close the port when done.`
 }
+
+export interface Workspace {
+  id: string
+  name: string
+  path: string
+  lastActivityAt: number
+}
+
+const normPath = (p: string) => p.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase()
+
+/**
+ * The workspace for console terminals. `wanted` (the consoleWorkspace setting) matches a name as shown
+ * in Orca's sidebar (case-insensitive), a folder path, or an id; blank takes the latest activity.
+ * Several matches (two checkouts called "main") also go by latest activity. Null: nothing matches.
+ */
+export function chooseWorkspace(list: Workspace[], wanted: string): Workspace | null {
+  const w = wanted.trim()
+  const k = w.toLowerCase()
+  const matches = !w
+    ? list
+    : list.filter((x) => x.id === w || x.name.toLowerCase() === k || normPath(x.path) === normPath(w))
+  return [...matches].sort((a, b) => b.lastActivityAt - a.lastActivityAt)[0] ?? null
+}

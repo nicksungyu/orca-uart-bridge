@@ -37,6 +37,8 @@ const en = {
   portMissing: 'Port not found. The device may be unplugged or the name may be wrong.',
   cannotOpen: (port: string, why: string) => `Cannot open ${port}: ${why}`,
   noWorkspace: 'Open a workspace in Orca first: the console runs in one of its terminals.',
+  workspaceNotFound: (w: string, names: string) =>
+    `No Orca workspace called "${w}" (Settings → Plugins → UART Bridge → Console workspace). Workspaces: ${names}`,
   terminalFailed: (e: string) => `Cannot open the console terminal: ${e}`,
   notReady: 'The bridge did not start within 15 seconds. Check its console terminal.',
   stoppedTitle: (port: string) => `UART Bridge stopped: ${port}`,
@@ -128,6 +130,8 @@ const zh: Strings = {
   portMissing: '找不到這個 port。裝置可能沒接上，或名稱打錯了。',
   cannotOpen: (port, why) => `無法開啟 ${port}：${why}`,
   noWorkspace: '請先在 Orca 開啟一個工作區：串口 console 要在它的終端裡執行。',
+  workspaceNotFound: (w, names) =>
+    `找不到名為「${w}」的 Orca 工作區（Settings → Plugins → UART Bridge → Console workspace）。現有工作區：${names}`,
   terminalFailed: (e) => `無法開啟 console 終端：${e}`,
   notReady: '15 秒內沒有啟動成功，請看它的 console 終端。',
   stoppedTitle: (port) => `UART Bridge 已停止：${port}`,

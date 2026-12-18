@@ -40,7 +40,8 @@ Orca lists what the plugin may do and asks you to approve it.
 - Notifies you when a port stops or a workstation fails to connect.
 - Command palette: **UART Bridge: Open panel**.
 - Settings (Settings → Plugins → UART Bridge): language (follow Orca, English or Traditional
-  Chinese), Python path.
+  Chinese), Python path, console workspace (the Orca workspace whose terminals hold the consoles, by
+  its sidebar name or folder path; blank uses the workspace you are looking at when the port starts).
 
 ## How it works
 

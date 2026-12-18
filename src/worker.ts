@@ -15,7 +15,8 @@ import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { type Lang, resolveLang, STRINGS, type Strings } from './i18n'
-import { checkForm, linkFor, newId, psQuote, safeName, summarize, viewBridge } from './logic'
+import { checkForm, chooseWorkspace, linkFor, newId, psQuote, safeName, summarize, viewBridge } from './logic'
+import type { Workspace } from './logic'
 import type { BridgeConfig, BridgeForm, BridgeRun, HostRun, OrcaHost, SerialPort, Snapshot } from './protocol'
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
@@ -449,15 +450,35 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
 
   /**
    * The worker runs in the home folder, which can match several workspaces, so `--worktree active`
-   * is ambiguous here. Use the workspace with the latest activity instead.
+   * is ambiguous here. Use the consoleWorkspace setting, else the workspace in focus, else the one
+   * with the latest activity.
    */
-  async function pickWorktree(): Promise<string> {
+  async function pickWorktree(): Promise<{ selector: string } | { error: string }> {
+    const wanted = String(await setting('consoleWorkspace', '')).trim()
     const { result } = await orcaCli(['worktree', 'list'])
-    const list = Array.isArray(result?.worktrees) ? (result.worktrees as Json[]) : []
-    const best = list
+    const list: Workspace[] = (Array.isArray(result?.worktrees) ? (result.worktrees as Json[]) : [])
       .filter((w) => !w.isArchived && typeof w.id === 'string')
-      .sort((a, b) => Number(b.lastActivityAt ?? 0) - Number(a.lastActivityAt ?? 0))[0]
-    return best ? `id:${best.id}` : 'active'
+      .map((w) => ({
+        id: String(w.id),
+        name: String(w.displayName ?? ''),
+        path: String(w.path ?? ''),
+        lastActivityAt: Number(w.lastActivityAt ?? 0)
+      }))
+    if (!list.length) return { selector: 'active' }
+    if (!wanted) {
+      try {
+        const ctx = await orca.host.call('workspace.readContext', {})
+        const focused = ctx?.workspaceId && list.find((w) => w.id === ctx.workspaceId)
+        if (focused) return { selector: `id:${focused.id}` }
+        if (ctx?.workspaceId) orca.log(`focused workspace ${ctx.workspaceId} is not in orca worktree list`)
+      } catch (e) {
+        orca.log(`workspace.readContext: ${(e as Error)?.message ?? e}`)
+      }
+    }
+    const best = chooseWorkspace(list, wanted)
+    if (best) return { selector: `id:${best.id}` }
+    const names = [...new Set(list.map((w) => w.name).filter(Boolean))].join(', ')
+    return { error: msgs.workspaceNotFound(wanted, names) }
   }
 
   /** Starts the console terminal; returns why it could not, or null. */
@@ -486,8 +507,10 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     if (b.backspace === 'del') args.push('--backspace', 'del')
     if (b.hex) args.push('--hex')
     const command = `& ${args.map(psQuote).join(' ')}`
+    const where = await pickWorktree()
+    if ('error' in where) return where.error
     const { result, error } = await orcaCli(
-      ['terminal', 'create', '--worktree', await pickWorktree(), '--shell', 'powershell.exe', '--title', b.port, '--command', command],
+      ['terminal', 'create', '--worktree', where.selector, '--shell', 'powershell.exe', '--title', b.port, '--command', command],
       60_000
     )
     const terminal = String((result?.terminal as Json | undefined)?.handle ?? '')
@@ -654,7 +677,8 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     watching = true
     try {
       for (const [id, l] of [...live]) {
-        if (busy.has(id)) continue
+        // stop() may have run since the loop started; it owns that port's cleanup.
+        if (busy.has(id) || live.get(id) !== l) continue
         const err = readText(files(id).error)?.trim()
         if (!err && alive(l.pid)) continue
         const why = err || msgs.closedByPerson

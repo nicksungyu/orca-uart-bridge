@@ -37,7 +37,8 @@ Orca 會列出外掛能做的事，請你核准。
   點一下開啟面板。
 - Port 停止或工作站連不上時通知你。
 - 命令面板：**UART Bridge: Open panel**。
-- 設定（Settings → Plugins → UART Bridge）：語言（跟隨 Orca、English 或繁體中文）、Python 路徑。
+- 設定（Settings → Plugins → UART Bridge）：語言（跟隨 Orca、English 或繁體中文）、Python 路徑、
+  Console 工作區（console 終端要開在哪個 Orca 工作區，填側邊欄顯示的名稱或資料夾路徑；留空則用啟動 port 時你正在看的工作區）。
 
 ## 運作方式
 
