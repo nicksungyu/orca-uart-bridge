@@ -1,0 +1,62 @@
+{
+  "manifestVersion": 2,
+  "id": "uart-bridge",
+  "name": "UART Bridge",
+  "version": "0.1.0",
+  "description": "Windows only. Shares this PC's COM ports with remote Linux workstations as virtual serial ports over SSH, with a serial console in an Orca terminal.",
+  "license": "MIT",
+  "repository": "https://github.com/nicksungyu/orca-uart-bridge",
+  "engines": {
+    "orca": ">=1.4.274"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "uart-bridge",
+        "title": "UART Bridge",
+        "icon": { "path": "M7 9h10 M8 15h8 M4 5h16l-2 14H6L4 5" },
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "commands": [
+      { "id": "uart.open", "title": "UART Bridge: Open panel" }
+    ],
+    "statusBarItems": [
+      {
+        "id": "uart",
+        "text": "UART",
+        "icon": "plug",
+        "tone": "neutral",
+        "tooltip": "UART Bridge",
+        "command": "uart.open"
+      }
+    ],
+    "settings": [
+      {
+        "key": "language",
+        "title": "Language",
+        "description": "Language of the panel, status bar and notifications. Follow Orca uses Orca's interface language.",
+        "type": "string",
+        "default": "auto",
+        "enum": ["auto", "en", "zh-TW"],
+        "enumLabels": ["Follow Orca", "English", "繁體中文"]
+      },
+      {
+        "key": "pythonPath",
+        "title": "Python",
+        "description": "Blank finds python or py -3 on PATH. Set a full path to python.exe to use another one.",
+        "type": "string",
+        "default": "",
+        "placeholder": "C:\\Python312\\python.exe"
+      }
+    ]
+  },
+  "capabilities": [
+    { "kind": "settings:own" },
+    { "kind": "notifications:show" }
+  ]
+}
